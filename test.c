@@ -1,11 +1,13 @@
 #include "mfft.h"
 #include <stdio.h>
+#include <string.h>
 #include <time.h>
 
 #define TEST_SAMPLE_LEN (8)
 #define BENCHMARK_ITERATIONS (10000)
 #define DATA_LEN (1024)
 static float complex data[DATA_LEN];
+static float complex bench_input[DATA_LEN];
 
 int main() {
     data[1] = TEST_SAMPLE_LEN;
@@ -24,10 +26,12 @@ int main() {
         printf("  n %i re %f im %f\n", i, crealf(data[i]), cimagf(data[i]));
     }
 
+    memcpy(bench_input, data, sizeof(data));
     printf("benchmarking %d point FFT ...\n", DATA_LEN);
     clock_t start_time = clock();
 
     for (int i = 0; i < BENCHMARK_ITERATIONS; ++i) {
+        memcpy(data, bench_input, sizeof(data));
         fft(data, DATA_LEN);
     }
 

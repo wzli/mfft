@@ -22,15 +22,17 @@ static void bit_reverse_permutation(float complex* data, int len, int stride) {
 static void compute_butterfly_for_group(float complex* data, int len, int stride, int stage,
         int group, float complex twiddle_factor) {
     for (int pair = group; pair < len; pair += 2 * stage) {
-        data[(pair + stage) * stride] *= -twiddle_factor;
-        data[(pair + stage) * stride] += data[pair * stride];
-        data[pair * stride] += data[pair * stride];
-        data[pair * stride] -= data[(pair + stage) * stride];
+        float complex t = data[(pair + stage) * stride] * twiddle_factor;
+        data[(pair + stage) * stride] = data[pair * stride] - t;
+        data[pair * stride] += t;
     }
 }
 
 void fast_fourier_transform(float complex* data, int len, int stride, bool inverse) {
-    assert(data && len >= 0 && IS_POWER_OF_TWO(len) && stride >= 0);
+    assert(data && len >= 0 && IS_POWER_OF_TWO(len) && stride > 0);
+    if (len <= 1) {
+        return;
+    }
     bit_reverse_permutation(data, len, stride);
     compute_butterfly_for_group(data, len, stride, 1, 0, 1);
     float complex rotation = inverse ? I : -I;
